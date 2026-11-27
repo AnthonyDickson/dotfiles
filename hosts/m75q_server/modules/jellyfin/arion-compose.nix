@@ -3,7 +3,7 @@
 
   services.jellyfin = {
     service = {
-      image = "jellyfin/jellyfin:12.1.20260915-010956";
+      image = "jellyfin/jellyfin:12.4.20261026-211555";
 
       ports = [ "127.0.0.1:8096:8096" ];
 

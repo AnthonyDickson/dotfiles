@@ -7,7 +7,7 @@
   # Homepage reaches it through a unix socket, so nothing listens on TCP.
   services.docker-proxy = {
     service = {
-      image = "wollomatic/socket-proxy:1.13.1";
+      image = "wollomatic/socket-proxy:1.14.0";
 
       # nobody, in the docker group to open the Docker socket
       user = "65534:131";
@@ -50,7 +50,7 @@
 
   services.homepage = {
     service = {
-      image = "ghcr.io/gethomepage/homepage:v2.4.0";
+      image = "ghcr.io/gethomepage/homepage:v2.8.0";
 
       network_mode = "host";
 

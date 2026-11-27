@@ -3,7 +3,7 @@
 
   services.kavita = {
     service = {
-      image = "linuxserver/kavita:v0.9.1.4-ls128";
+      image = "linuxserver/kavita:v0.9.1.4-ls133";
 
       ports = [ "127.0.0.1:5000:5000" ];
 

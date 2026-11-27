@@ -4,7 +4,7 @@
 
   services.broker = {
     service = {
-      image = "redis:8.8.0-alpine";
+      image = "redis:8.8.4-alpine";
       hostname = "paperless-redis";
 
       sysctls = {
@@ -23,7 +23,7 @@
 
   services.webserver = {
     service = {
-      image = "ghcr.io/paperless-ngx/paperless-ngx:2.20.15";
+      image = "ghcr.io/paperless-ngx/paperless-ngx:3.5.1";
 
       ports = [ "127.0.0.1:8777:8000" ];
 
@@ -56,7 +56,7 @@
         PAPERLESS_TRUSTED_PROXIES = "172.16.0.0/12";
 
         PAPERLESS_FILENAME_FORMAT = "{{created_year}}/{{correspondent}}/{{created}} {{title}}";
-        PAPERLESS_ENABLE_UPDATE_CHECK = "enable";
+        PAPERLESS_ENABLE_UPDATE_CHECK = "true";
         PAPERLESS_OCR_LANGUAGES = "eng";
         PAPERLESS_OCR_LANGUAGE = "eng";
         PAPERLESS_OCR_USER_ARGS = ''{"invalidate_digital_signatures": true}'';
@@ -64,6 +64,10 @@
         PAPERLESS_TASK_WORKERS = "2";
         PAPERLESS_THREADS_PER_WORKER = "2";
         PAPERLESS_EMAIL_TASK_CRON = "disable";
+
+        # Keep v2 behaviour; v3 changed both defaults
+        PAPERLESS_CONSUMER_DELETE_DUPLICATES = "true";
+        PAPERLESS_ARCHIVE_FILE_GENERATION = "always";
       };
 
       volumes = [
@@ -99,12 +103,12 @@
 
   services.gotenberg = {
     service = {
-      image = "gotenberg/gotenberg:8.34.0";
+      image = "gotenberg/gotenberg:8.40.0";
 
       command = [
         "gotenberg"
         "--chromium-disable-javascript=true"
-        "--chromium-allow-list=file:///tmp/.*"
+        "--chromium-allow-list=^file:///tmp/.*"
       ];
 
       restart = "unless-stopped";
@@ -116,7 +120,7 @@
   # The JVM sizes its default heap from the container's memory limit
   services.tika = {
     service = {
-      image = "apache/tika:3.3.1.0";
+      image = "apache/tika:3.3.3.1";
 
       restart = "unless-stopped";
     };

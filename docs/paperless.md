@@ -60,6 +60,11 @@ keeping the same layout (see [Backups](./backups.md)).
 | `PAPERLESS_SECRET_KEY`     | Django signing key; changing it logs everyone out |
 | `PAPERLESS_ADMIN_PASSWORD` | Password for the `anthony` superuser              |
 
+`secrets.yaml` defines `PAPERLESS_OIDC_CLIENT_SECRET`, the plaintext Authelia OIDC
+client secret (see [Single sign-on](#single-sign-on-authelia-oidc)). It lives in
+its own YAML file because sops-nix can only pick a single key out of YAML or
+JSON files; for dotenv files it ignores `key` and returns the whole file.
+
 ### First-time setup
 
 1. Generate a secret key (used only on first launch; it persists in the database
@@ -86,6 +91,35 @@ keeping the same layout (see [Backups](./backups.md)).
 
 The admin user (`anthony`) and email are created only when the database is
 empty, so they have no effect after the first launch.
+
+## Single sign-on (Authelia OIDC)
+
+The web UI signs in through Authelia over OpenID Connect (django-allauth's
+`openid_connect` provider). The provider JSON (`PAPERLESS_SOCIALACCOUNT_PROVIDERS`)
+is built in `default.nix` and rendered by a `sops.templates` entry at
+activation time, because allauth wants the client secret inside it. The
+matching Authelia client (`client_id = "paperless"`) is in the same file, and
+its redirect URI is
+`https://paperless.anthonyd.co.nz/accounts/oidc/authelia/login/callback/`.
+
+- `PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS=false`: Authelia logins never create
+  new Paperless accounts; existing accounts must be linked.
+- `PAPERLESS_REDIRECT_LOGIN_TO_SSO=true`: the login page sends you straight to
+  Authelia.
+- Caddy forward auth stays in front of the web UI. It still guards `/admin/`
+  and the local password login, which `PAPERLESS_DISABLE_REGULAR_LOGIN` would
+  not turn off.
+
+To link an account, sign in with its local password (open
+`https://paperless.anthonyd.co.nz/accounts/login/?loggedout=1` if the
+login page redirects to Authelia straight away), then go to the user dropdown →
+**My Profile** → **Connect** next to Authelia. After that, logging in with
+Authelia signs into that account. API tokens and QuickScan are unaffected.
+
+To set up or rotate the client secret, follow
+[Generating a Client Secret](./authelia.md#generating-a-client-secret): the
+plaintext goes in `secrets.yaml` as `PAPERLESS_OIDC_CLIENT_SECRET` and the digest
+in `default.nix`'s `client_secret`.
 
 ## API access
 

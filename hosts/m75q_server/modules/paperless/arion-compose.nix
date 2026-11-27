@@ -1,4 +1,4 @@
-{ secretPath }:
+{ secretPath, oidcEnvPath }:
 {
   project.name = "paperless";
 
@@ -33,8 +33,9 @@
         "tika"
       ];
 
-      # Expected to define PAPERLESS_ADMIN_PASSWORD and PAPERLESS_SECRET_KEY
-      env_file = [ secretPath ];
+      # secretPath defines PAPERLESS_ADMIN_PASSWORD and PAPERLESS_SECRET_KEY;
+      # oidcEnvPath defines PAPERLESS_SOCIALACCOUNT_PROVIDERS
+      env_file = [ secretPath oidcEnvPath ];
 
       environment = {
         USERMAP_UID = "1000";
@@ -54,6 +55,12 @@
         PAPERLESS_CSRF_TRUSTED_ORIGINS = "https://paperless.anthonyd.co.nz";
         # Caddy runs on the host; the container sees the Docker bridge gateway
         PAPERLESS_TRUSTED_PROXIES = "172.16.0.0/12";
+
+        # Sign in through Authelia (OIDC). Existing accounts are linked from
+        # My Profile; no new accounts are created from Authelia logins
+        PAPERLESS_APPS = "allauth.socialaccount.providers.openid_connect";
+        PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS = "false";
+        PAPERLESS_REDIRECT_LOGIN_TO_SSO = "true";
 
         PAPERLESS_FILENAME_FORMAT = "{{created_year}}/{{correspondent}}/{{created}} {{title}}";
         PAPERLESS_ENABLE_UPDATE_CHECK = "true";

@@ -34,10 +34,16 @@
 
 // How far in the vignette spreads
 // x \in R : x >= 0
-#define VIGNETTE_SPREAD 0.4
+// Local change: toned down from 0.4. Lower values give a softer vignette.
+#define VIGNETTE_SPREAD 0.2
 // How bright the vignette is
 // x \in R : x >= 0
-#define VIGNETTE_BRIGHTNESS 20.0
+// Local change: from 20.0. Colours at the center of the screen are multiplied
+// by VIGNETTE_BRIGHTNESS * 0.0625^VIGNETTE_SPREAD; the later effects then dim
+// them by roughly 0.6x. Upstream's center gain of ~6.6 (overall ~4x) clipped
+// colours and washed them out; 6.5 gives ~3.7 (overall ~2.3x). Lower this if
+// colours still look washed out, raise it if the screen looks too dim.
+#define VIGNETTE_BRIGHTNESS 6.5
 
 // Tint all colors
 // [0, 1]^3
@@ -63,7 +69,8 @@
 
 // How much the screen flickers
 // x \in R : x >= 0
-#define FLICKER_STRENGTH 0.04
+// Local change: toned down from 0.04. Set to 0.0 to disable flicker.
+#define FLICKER_STRENGTH 0.015
 // How fast the screen flickers
 // x \in R : x > 0
 #define FLICKER_FREQUENCY 15.0

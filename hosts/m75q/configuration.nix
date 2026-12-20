@@ -57,6 +57,7 @@
     onlyoffice-desktopeditors # I can't believe it's not M*******t Office
     pinta # Simple image editing
     pcsx2
+    python315
     qalculate-qt # Full-featured calculator
     qimgv # Image viewer
     sops # For managing secrets for my server

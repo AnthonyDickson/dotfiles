@@ -3,6 +3,7 @@
   imports = [
     ./../../modules/home
     ./../../modules/home/nerd-fonts.nix
+    ./nix-maintenance.nix
   ];
 
   home.username = username;

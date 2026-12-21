@@ -29,6 +29,10 @@
     enable = true;
     base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
     polarity = "dark";
+    # No Hyprland on macOS, and Stylix's Hyprland target reads
+    # wayland.windowManager.hyprland.configType even when Hyprland is off,
+    # which triggers Home Manager's configType default-change warning.
+    targets.hyprland.enable = false;
   };
 
   programs = {

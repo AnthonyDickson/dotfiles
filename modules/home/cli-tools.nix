@@ -1,4 +1,23 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
+let
+  # One of crush's tests renames a directory it has no write permission on,
+  # which macOS refuses. Skip it there, along with the tests nixpkgs skips; Go
+  # only honours the last -skip flag, so extend the existing one. Remove this
+  # once crush builds on macOS without it.
+  crush =
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      pkgs.crush.overrideAttrs (old: {
+        checkFlags = map (
+          flag:
+          if lib.hasPrefix "-skip=" flag then
+            "${flag}|^TestCreateNoFollowRefusesLinkAmongSkippedDirs$"
+          else
+            flag
+        ) old.checkFlags;
+      })
+    else
+      pkgs.crush;
+in
 {
   # Cross-platform CLI tools.
   home.packages = with pkgs; [

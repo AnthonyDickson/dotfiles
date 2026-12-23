@@ -4,7 +4,7 @@
 
   services.broker = {
     service = {
-      image = "redis:8.8.4-alpine";
+      image = "redis:8.8.6-alpine";
       hostname = "paperless-redis";
 
       sysctls = {
@@ -23,7 +23,7 @@
 
   services.webserver = {
     service = {
-      image = "ghcr.io/paperless-ngx/paperless-ngx:3.5.1";
+      image = "ghcr.io/paperless-ngx/paperless-ngx:3.6.3";
 
       ports = [ "127.0.0.1:8777:8000" ];
 

@@ -50,7 +50,7 @@
 
   services.homepage = {
     service = {
-      image = "ghcr.io/gethomepage/homepage:v2.8.0";
+      image = "ghcr.io/gethomepage/homepage:v2.11.0";
 
       network_mode = "host";
 

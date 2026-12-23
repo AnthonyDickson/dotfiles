@@ -4,7 +4,7 @@
 
   services.forgejo = {
     service = {
-      image = "codeberg.org/forgejo/forgejo:17.0.2-rootless";
+      image = "codeberg.org/forgejo/forgejo:17.0.4-rootless";
       # Fixed name so the admin CLI can be reached with `docker exec forgejo ...`
       container_name = "forgejo";
 

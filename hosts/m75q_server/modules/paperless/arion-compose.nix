@@ -2,6 +2,11 @@
 {
   project.name = "paperless";
 
+  # Gotenberg and Tika parse untrusted documents, which can make them send
+  # requests to other hosts. An internal network has no route to the LAN or the
+  # internet, though the server itself can still be reached at the gateway.
+  networks.document-processing.internal = true;
+
   services.broker = {
     service = {
       image = "redis:8.8.6-alpine";
@@ -26,6 +31,8 @@
       image = "ghcr.io/paperless-ngx/paperless-ngx:3.6.3";
 
       ports = [ "127.0.0.1:8777:8000" ];
+
+      networks = [ "default" "document-processing" ];
 
       depends_on = [
         "broker"
@@ -112,6 +119,8 @@
     service = {
       image = "gotenberg/gotenberg:8.40.0";
 
+      networks = [ "document-processing" ];
+
       command = [
         "gotenberg"
         "--chromium-disable-javascript=true"
@@ -128,6 +137,8 @@
   services.tika = {
     service = {
       image = "apache/tika:3.3.3.1";
+
+      networks = [ "document-processing" ];
 
       restart = "unless-stopped";
     };

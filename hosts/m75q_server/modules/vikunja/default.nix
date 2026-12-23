@@ -5,7 +5,7 @@ let
   port = 3456;
   stateDir = "/var/lib/vikunja";
   client_id = "vikunja";
-  image_tag = "2.8.0";
+  image_tag = "2.9.1";
 in
 {
   sops.secrets.vikunja-env = {

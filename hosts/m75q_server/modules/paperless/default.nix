@@ -13,7 +13,9 @@ in
     "d /var/lib/paperless/media 0750 1000 100 -"
     "d /var/lib/paperless/export 0750 1000 100 -"
     "d /var/lib/paperless/consume 0750 1000 100 -"
-    "d /var/lib/paperless/redis 0750 root root -"
+    # The image's redis user. Every deploy applies this again, so another owner
+    # here locks a running Redis out of its data, and it then refuses writes.
+    "d /var/lib/paperless/redis 0750 999 1000 -"
   ];
 
   # Expected to define PAPERLESS_ADMIN_PASSWORD and PAPERLESS_SECRET_KEY

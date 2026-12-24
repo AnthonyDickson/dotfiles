@@ -129,7 +129,7 @@ in
     description = "Check Docker container health and notify on state changes";
     after = [ "docker.service" "ntfy-sh.service" ];
     wants = [ "docker.service" "ntfy-sh.service" ];
-    path = [ pkgs.docker pkgs.curl ];
+    path = [ pkgs.docker pkgs.curl pkgs.gawk ];
     serviceConfig.Type = "oneshot";
     script = ''
       # Bail if sops hasn't decrypted the token yet (system still activating)

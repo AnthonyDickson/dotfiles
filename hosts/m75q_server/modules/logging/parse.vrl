@@ -1,0 +1,101 @@
+# Turns a journald entry into a log entry with `service`, `level`, `message`,
+# and any fields of a JSON message. Test changes with `vector vrl`.
+
+raw = strip_ansi_escape_codes(to_string(.message) ?? "")
+is_container = exists(.CONTAINER_NAME)
+systemd_unit = to_string(._SYSTEMD_UNIT) ?? ""
+identifier = to_string(.SYSLOG_IDENTIFIER) ?? ""
+
+# SSH sessions and the like run in scopes with a new name each time, so only
+# services are named after their unit
+service = if is_container {
+  to_string(.CONTAINER_NAME) ?? "unknown"
+} else if ends_with(systemd_unit, ".service") {
+  replace(systemd_unit, r'\.service$', "")
+} else if identifier != "" {
+  identifier
+} else {
+  "unknown"
+}
+
+entry = {}
+message = raw
+level = ""
+
+# JSON: Authelia uses msg/level, the .NET apps' compact format @m/@l
+parsed, err = parse_json(raw)
+if err == null && is_object(parsed) {
+  entry = object!(parsed)
+  message = to_string(entry.msg || entry."@m" || entry.message) ?? raw
+  if message == "" { message = raw }
+  level = to_string(entry.level || entry."@l" || entry.severity) ?? ""
+  # The compact format leaves out the level when it is Information
+  if level == "" && exists(entry."@m") { level = "info" }
+  # The journal's timestamp is used instead
+  entry = remove!(entry, ["msg"])
+  entry = remove!(entry, ["@m"])
+  entry = remove!(entry, ["@t"])
+  entry = remove!(entry, ["@l"])
+  entry = remove!(entry, ["time"])
+}
+
+# Plain text: only where a logger puts its level, because a level-like word in
+# the text ("no error found") says nothing
+if level == "" {
+  # level=info
+  m, err = parse_regex(raw, r'(?:^|\s)level=(?P<level>[A-Za-z]+)')
+  if err == null { level = m.level }
+}
+if level == "" {
+  # [INF], [Warning], or Forgejo's [I]
+  m, err = parse_regex(raw, r'\[(?P<level>(?i:trace|trc|verbose|vrb|debug|dbg|information|info|inf|notice|warning|warn|wrn|error|erro|err|critical|crit|fatal|ftl|panic)|[TDIWEF])\]')
+  if err == null { level = m.level }
+}
+if level == "" {
+  # At the start, after an optional date and time: 2026/12/24 10:14:31 INFO
+  m, err = parse_regex(raw, r'^(?:[A-Z][a-z]{2} )?[\d\s/:.,TZ+-]*(?P<level>TRACE|DEBUG|INFO|NOTICE|WARNING|WARN|ERROR|CRITICAL|FATAL|PANIC)\b')
+  if err == null { level = m.level }
+}
+if level == "" {
+  # [2026-12-24T10:14:31Z] error: ..., or without the brackets
+  m, err = parse_regex(raw, r'^(?:\[[^\]]+\] )?(?P<level>(?i:debug|info|notice|warning|warn|error|critical|fatal|panic)): ')
+  if err == null { level = m.level }
+}
+
+level = downcase(level) ?? ""
+level = if includes(["critical", "crit", "fatal", "ftl", "f", "panic", "alert", "emerg"], level) {
+  "critical"
+} else if includes(["error", "erro", "err", "e"], level) {
+  "error"
+} else if includes(["warning", "warn", "wrn", "w"], level) {
+  "warning"
+} else if includes(["information", "info", "inf", "i", "notice"], level) {
+  "info"
+} else if includes(["debug", "dbg", "d", "verbose", "vrb", "trace", "trc", "t"], level) {
+  "debug"
+} else if is_container {
+  # The journal's priority only tells stdout from stderr, and some containers
+  # write everything to stderr
+  "unknown"
+} else {
+  priority = to_int(.PRIORITY) ?? 6
+  if priority <= 2 {
+    "critical"
+  } else if priority == 3 {
+    "error"
+  } else if priority == 4 {
+    "warning"
+  } else if priority == 7 {
+    "debug"
+  } else {
+    "info"
+  }
+}
+
+# The unit that a message from systemd itself is about
+if exists(.UNIT) { entry.unit = .UNIT }
+entry.service = service
+entry.level = level
+entry.message = message
+entry.timestamp = .timestamp
+. = entry

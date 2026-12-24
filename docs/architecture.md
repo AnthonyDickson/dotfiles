@@ -31,6 +31,7 @@ none of which are managed by this NixOS configuration.
 │  Forgejo ───────┤  Git hosting
 │  Vikunja ───────┤  Task management
 │  Vaultwarden ───┤  Password manager
+│  Grafana ───────┤  Logs and alerts
 │  dnsmasq ───────┤  Local DNS forwarder
 │  unbound ───────┤  Recursive resolver
 └────────┬────────┘
@@ -72,6 +73,7 @@ The apex serves SSH (`ssh server`) and first-level subdomains are the server's s
 | `auth.anthonyd.co.nz`        | Authelia    |
 | `budgeteur.anthonyd.co.nz`   | Budgeteur   |
 | `git.anthonyd.co.nz`         | Forgejo     |
+| `grafana.anthonyd.co.nz`     | Grafana     |
 | `homepage.anthonyd.co.nz`    | Homepage    |
 | `jellyfin.anthonyd.co.nz`    | Jellyfin    |
 | `kavita.anthonyd.co.nz`      | Kavita      |
@@ -224,9 +226,9 @@ in the router and remove it afterwards.
 
 All other ports (Authelia :9091, Budgeteur :8080, Homepage :3000, Jellyfin
 :8096, Kavita :5000, Lustre Todos :8088, Paperless :8777, Forgejo :3030, Vikunja
-:3456, Vaultwarden :8222, unbound :5353) are internal and blocked by the
-firewall. Docker writes its own iptables rules that bypass the NixOS firewall,
-so container ports are published on `127.0.0.1` only.
+:3456, Vaultwarden :8222, Grafana :3001, VictoriaLogs :9428, unbound :5353) are
+internal and blocked by the firewall. Docker writes its own iptables rules that
+bypass the NixOS firewall, so container ports are published on `127.0.0.1` only.
 
 ## Secret Management
 

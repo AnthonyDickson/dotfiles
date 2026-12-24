@@ -68,6 +68,13 @@ let
             };
           };
         }
+        {
+          Grafana = {
+            icon = "sh-grafana";
+            href = "https://grafana.anthonyd.co.nz";
+            description = "Logs and alerts";
+          };
+        }
       ];
     }
   ];

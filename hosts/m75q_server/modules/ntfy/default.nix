@@ -43,6 +43,22 @@ in
     owner = "ntfy-sh";
   };
 
+  # Grafana's account, which can only publish log alerts. Its secrets live with
+  # the logging module.
+  sops.secrets.ntfy-grafana-pass-hash = {
+    sopsFile = ../logging/secrets.yaml;
+    format = "yaml";
+    key = "GRAFANA_NTFY_PASS_HASH";
+    owner = "ntfy-sh";
+  };
+
+  sops.secrets.ntfy-grafana-token = {
+    sopsFile = ../logging/secrets.yaml;
+    format = "yaml";
+    key = "GRAFANA_NTFY_TOKEN";
+    owner = "ntfy-sh";
+  };
+
   # --- ntfy-sh service ---
 
   services.ntfy-sh = {
@@ -79,9 +95,9 @@ in
     let
       cfg = config.services.ntfy-sh;
       startScript = pkgs.writeShellScript "ntfy-start" ''
-        export NTFY_AUTH_USERS="server:$(cat ${config.sops.secrets.ntfy-pass-hash.path}):admin,reader:$(cat ${config.sops.secrets.ntfy-reader-pass-hash.path}):user"
-        export NTFY_AUTH_ACCESS="reader:*:ro"
-        export NTFY_AUTH_TOKENS="server:$(cat ${config.sops.secrets.ntfy-token.path}):publish"
+        export NTFY_AUTH_USERS="server:$(cat ${config.sops.secrets.ntfy-pass-hash.path}):admin,reader:$(cat ${config.sops.secrets.ntfy-reader-pass-hash.path}):user,grafana:$(cat ${config.sops.secrets.ntfy-grafana-pass-hash.path}):user"
+        export NTFY_AUTH_ACCESS="reader:*:ro,grafana:server-alerts:wo"
+        export NTFY_AUTH_TOKENS="server:$(cat ${config.sops.secrets.ntfy-token.path}):publish,grafana:$(cat ${config.sops.secrets.ntfy-grafana-token.path}):alerts"
         exec ${cfg.package}/bin/ntfy serve "$@"
       '';
       configPath = "/etc/ntfy/server.yml";

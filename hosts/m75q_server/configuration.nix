@@ -13,6 +13,7 @@
     ./modules/authelia
     ./modules/backup.nix
     ./modules/ntfy
+    ./modules/logging
     ./modules/budgeteur
     ./modules/homepage
     ./modules/lustre_todos

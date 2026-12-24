@@ -173,9 +173,12 @@ in
             uid = "logs-error-burst";
             title = "Many errors";
             query = "${errors} | stats by (service) count() errors";
+            # Long enough to keep firing for a service that retries, and logs an
+            # error, every 30 seconds
+            minutes = 15;
             threshold = 10;
             for = "2m";
-            summary = "{{ $labels.service }} logged more than 10 errors in 5 minutes";
+            summary = "{{ $labels.service }} logged more than 10 errors in 15 minutes";
           }
           {
             uid = "logs-critical";

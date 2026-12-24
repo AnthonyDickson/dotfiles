@@ -66,7 +66,7 @@ stack trace are separate entries, usually with the level `unknown`.
 
 | Alert          | Fires when                                                       |
 | -------------- | ---------------------------------------------------------------- |
-| Many errors    | A service logs more than 10 errors in 5 minutes                  |
+| Many errors    | A service logs more than 10 errors in 15 minutes                 |
 | Critical error | A service logs a critical or fatal error                         |
 | Service failed | A systemd unit fails (except the backup, which sends its own)    |
 | Out of memory  | The kernel kills a process to free memory                        |
